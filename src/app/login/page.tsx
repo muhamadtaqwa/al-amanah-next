@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
@@ -73,10 +74,13 @@ export default function LoginPage() {
       >
         <div className="grid md:grid-cols-2 items-center">
           <div className="hidden md:flex flex-col items-center justify-center p-10 text-center">
-            <img
+            <Image
               src="/images/logo-alamanah.webp"
               alt="Logo Al-Amanah"
-              className="w-64 mb-6"
+              width={256}
+              height={256}
+              priority
+              className="w-64 h-auto mb-6"
             />
             <h1 className="text-3xl font-bold text-slate-800">
               Al-Amanah Mobile
@@ -91,10 +95,13 @@ export default function LoginPage() {
 
           <div className="w-full max-w-md mx-auto md:mx-0 md:ml-auto">
             <div className="mb-8 text-center md:hidden">
-              <img
+              <Image
                 src="/images/logo-alamanah.webp"
                 alt="Logo Al-Amanah"
-                className="mx-auto w-56"
+                width={224}
+                height={224}
+                priority
+                className="mx-auto w-56 h-auto"
               />
               <h1 className="mt-4 text-2xl font-bold text-slate-800">
                 Al-Amanah Mobile

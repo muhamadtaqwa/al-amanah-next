@@ -13,11 +13,6 @@ export default async function JadwalSholatPage() {
     select: {
       latitude: true,
       longitude: true,
-      notifSubuh: true,
-      notifDzuhur: true,
-      notifAshar: true,
-      notifMaghrib: true,
-      notifIsya: true,
     },
   });
 
@@ -26,13 +21,6 @@ export default async function JadwalSholatPage() {
       <JadwalSholatClient
         initialLatitude={prefs?.latitude ?? null}
         initialLongitude={prefs?.longitude ?? null}
-        initialNotif={{
-          subuh: prefs?.notifSubuh ?? false,
-          dzuhur: prefs?.notifDzuhur ?? false,
-          ashar: prefs?.notifAshar ?? false,
-          maghrib: prefs?.notifMaghrib ?? false,
-          isya: prefs?.notifIsya ?? false,
-        }}
       />
     </AppShell>
   );

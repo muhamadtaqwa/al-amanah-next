@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -186,9 +187,11 @@ export default function AppShell({
           </button>
           {!collapsed && (
             <div className="absolute left-1/2 -translate-x-1/2 flex items-center pointer-events-none">
-              <img
+              <Image
                 src="/images/logo-alamanah.webp"
                 alt="Logo"
+                width={112}
+                height={28}
                 className="h-7 w-auto object-contain"
               />
             </div>

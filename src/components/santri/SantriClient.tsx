@@ -317,7 +317,7 @@ export default function SantriClient({
             <div className="space-y-1.5">
               <Label>Program Studi</Label>
               <Input
-                placeholder="Contoh: S1 Pendidikan Agama Islam"
+                placeholder="Masukkan program studi / jurusan"
                 value={form.programStudi}
                 onChange={(e) =>
                   setForm({ ...form, programStudi: e.target.value })

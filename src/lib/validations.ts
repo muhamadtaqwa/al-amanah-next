@@ -151,6 +151,10 @@ export const haidStartSchema = z.object({
   catatan: z.string().optional().nullable(),
 });
 
+export const haidSelesaiSchema = z.object({
+  tglSelesai: z.string().optional(),
+});
+
 export const psbSchema = z.object({
   nik: z.string().trim().min(8, "NIK wajib diisi (min 8 digit)"),
   nisn: z.string().optional().nullable(),
@@ -256,9 +260,4 @@ export const profilSantriUpdateSchema = z.object({
 export const simpanLokasiSchema = z.object({
   latitude: z.coerce.number().min(-90).max(90),
   longitude: z.coerce.number().min(-180).max(180),
-});
-
-export const simpanNotifAdzanSchema = z.object({
-  key: z.enum(["subuh", "dzuhur", "ashar", "maghrib", "isya"]),
-  value: z.boolean(),
 });

@@ -14,11 +14,6 @@ model User {
   role         String       @default("santri")
   latitude     Float?
   longitude    Float?
-  notifSubuh   Boolean      @default(false) @map("notif_subuh")
-  notifDzuhur  Boolean      @default(false) @map("notif_dzuhur")
-  notifAshar   Boolean      @default(false) @map("notif_ashar")
-  notifMaghrib Boolean      @default(false) @map("notif_maghrib")
-  notifIsya    Boolean      @default(false) @map("notif_isya")
   createdAt    DateTime     @default(now()) @map("created_at")
   updatedAt    DateTime     @updatedAt @map("updated_at")
   santri       Santri?

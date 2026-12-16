@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
@@ -176,10 +177,13 @@ export default function PsbVerifikasiClient({
             <DialogTitle>Bukti Pembayaran PSB</DialogTitle>
           </DialogHeader>
           {showBukti && (
-            <img
+            <Image
               src={showBukti}
               alt="Bukti PSB"
-              className="w-full rounded-2xl max-h-96 object-contain"
+              width={600}
+              height={420}
+              unoptimized
+              className="w-full h-auto rounded-2xl max-h-96 object-contain"
             />
           )}
         </DialogContent>

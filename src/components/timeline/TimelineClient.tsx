@@ -184,14 +184,14 @@ export default function TimelineClient({
               />
             </div>
             <Input
-              placeholder="Nama acara..."
+              placeholder="Masukkan nama acara"
               value={form.acara}
               onChange={(e) => setForm({ ...form, acara: e.target.value })}
               className="h-auto py-2.5"
               required
             />
             <Input
-              placeholder="Tempat..."
+              placeholder="Masukkan lokasi acara"
               value={form.tempat}
               onChange={(e) => setForm({ ...form, tempat: e.target.value })}
               className="h-auto py-2.5"

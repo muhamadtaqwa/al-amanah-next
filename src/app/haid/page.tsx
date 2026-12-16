@@ -5,6 +5,16 @@ import AppShell from "@/components/layout/AppShell";
 import HaidClient from "@/components/haid/HaidClient";
 import { getNowMs } from "@/lib/utils";
 
+function startOfDayMs(d: Date) {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+}
+
+function diffDaysStartOfDay(from: Date, nowMs: number) {
+  const todayStart = startOfDayMs(new Date(nowMs));
+  const fromStart = startOfDayMs(from);
+  return Math.max(0, Math.round((todayStart - fromStart) / 86400000));
+}
+
 export default async function HaidPage() {
   const user = await getSessionUser();
   if (!user) redirect("/login");
@@ -21,23 +31,27 @@ export default async function HaidPage() {
     const [aktifRows, riwayatRows, santriPutriList] = await Promise.all([
       prisma.haidRecord.findMany({
         where: { tglSelesai: null },
-        include: { santri: { select: { id: true, nis: true, namaLengkap: true, kamar: true } } },
+        include: {
+          santri: { select: { id: true, nis: true, namaLengkap: true, kamar: true } },
+        },
         orderBy: { tglMulai: "asc" },
       }),
       prisma.haidRecord.findMany({
-        include: { santri: { select: { id: true, nis: true, namaLengkap: true } } },
+        include: {
+          santri: { select: { id: true, nis: true, namaLengkap: true } },
+        },
         orderBy: { tglMulai: "desc" },
-        take: 40,
+        take: 100,
       }),
       prisma.santri.findMany({
-        where: { nis: { startsWith: "PI" }, status: "aktif" },
-        select: { id: true, nis: true, namaLengkap: true },
+        where: { nis: { startsWith: "PI" } },
+        select: { id: true, nis: true, namaLengkap: true, kamar: true },
         orderBy: { namaLengkap: "asc" },
       }),
     ]);
 
     const haidAktif = aktifRows.map((item) => {
-      const hariKe = Math.floor((now - item.tglMulai.getTime()) / 86400000) + 1;
+      const hariKe = diffDaysStartOfDay(item.tglMulai, now) + 1;
       return {
         id: item.id,
         nis: item.santri.nis,
@@ -46,6 +60,7 @@ export default async function HaidPage() {
         tglMulai: item.tglMulai.toISOString(),
         hariKe,
         isIstihadhah: hariKe > 15,
+        catatan: item.catatan,
       };
     });
 
@@ -68,6 +83,7 @@ export default async function HaidPage() {
           riwayat={riwayat}
           santriPutriList={santriPutriList}
           activeSelf={null}
+          masaSuciHari={null}
         />
       </AppShell>
     );
@@ -77,18 +93,24 @@ export default async function HaidPage() {
   const rows = await prisma.haidRecord.findMany({
     where: { santriId },
     orderBy: { tglMulai: "desc" },
-    take: 30,
   });
 
   const active = rows.find((r) => !r.tglSelesai) || null;
+  const activeHariKe = active ? diffDaysStartOfDay(active.tglMulai, now) + 1 : 0;
   const activeSelf = active
     ? {
         id: active.id,
         tglMulai: active.tglMulai.toISOString(),
-        hariKe: Math.floor((now - active.tglMulai.getTime()) / 86400000) + 1,
-        isIstihadhah: Math.floor((now - active.tglMulai.getTime()) / 86400000) + 1 > 15,
+        hariKe: activeHariKe,
+        isIstihadhah: activeHariKe > 15,
       }
     : null;
+
+  const lastCompleted = rows.find((r) => !!r.tglSelesai) || null;
+  const masaSuciHari =
+    !activeSelf && lastCompleted?.tglSelesai
+      ? diffDaysStartOfDay(lastCompleted.tglSelesai, now)
+      : null;
 
   const riwayat = rows.map((item) => ({
     id: item.id,
@@ -109,6 +131,7 @@ export default async function HaidPage() {
         riwayat={riwayat}
         santriPutriList={[]}
         activeSelf={activeSelf}
+        masaSuciHari={masaSuciHari}
       />
     </AppShell>
   );

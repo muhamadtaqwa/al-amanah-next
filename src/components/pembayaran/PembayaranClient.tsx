@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { Plus, Search, Tags, Zap, X } from "lucide-react";
@@ -662,7 +663,7 @@ export default function PembayaranClient({
             )}
             {!["SPP", "Kas"].includes(genForm.jenis) && (
               <Input
-                placeholder="Nama Pembayaran"
+                placeholder="Masukkan nama tagihan"
                 value={genForm.namaPembayaran}
                 onChange={(e) => setGenForm({ ...genForm, namaPembayaran: e.target.value })}
                 required
@@ -670,13 +671,13 @@ export default function PembayaranClient({
             )}
             <Input
               type="number"
-              placeholder="Nominal"
+              placeholder="Masukkan nominal tagihan"
               value={genForm.nominal}
               onChange={(e) => setGenForm({ ...genForm, nominal: e.target.value })}
               required
             />
             <Input
-              placeholder="Kecualikan NIS (pisahkan koma, misal PA01, PI02)"
+              placeholder="Masukkan NIS yang dikecualikan (pisahkan dengan koma)"
               value={genForm.kecualikan}
               onChange={(e) => setGenForm({ ...genForm, kecualikan: e.target.value })}
             />
@@ -727,10 +728,13 @@ export default function PembayaranClient({
             <DialogTitle>Verifikasi Bukti Transfer</DialogTitle>
           </DialogHeader>
           {verifikasiTarget?.bukti && (
-            <img
+            <Image
               src={verifikasiTarget.bukti}
               alt="Bukti Transfer"
-              className="w-full rounded-2xl max-h-64 object-contain bg-slate-50 mb-3"
+              width={500}
+              height={320}
+              unoptimized
+              className="w-full h-auto rounded-2xl max-h-64 object-contain bg-slate-50 mb-3"
             />
           )}
           <div className="space-y-2">
@@ -768,10 +772,13 @@ export default function PembayaranClient({
             <DialogTitle>Bukti Transfer</DialogTitle>
           </DialogHeader>
           {showBukti && (
-            <img
+            <Image
               src={showBukti}
               alt="Bukti Transfer"
-              className="w-full rounded-2xl max-h-96 object-contain"
+              width={600}
+              height={420}
+              unoptimized
+              className="w-full h-auto rounded-2xl max-h-96 object-contain"
             />
           )}
         </DialogContent>

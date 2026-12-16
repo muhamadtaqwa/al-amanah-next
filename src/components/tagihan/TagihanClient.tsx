@@ -7,6 +7,7 @@ import { Copy, Upload } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { formatRupiah } from "@/lib/utils";
+import { compressImageToWebp } from "@/lib/compressImage";
 
 interface TagihanItem {
   id: number;
@@ -47,8 +48,9 @@ export default function TagihanClient({
     if (!file) return;
     setUploadingId(id);
     try {
+      const compressed = await compressImageToWebp(file);
       const formData = new FormData();
-      formData.append("bukti", file);
+      formData.append("bukti", compressed);
       const res = await fetch(`/api/pembayaran/${id}/upload-bukti`, {
         method: "POST",
         body: formData,

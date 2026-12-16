@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
@@ -50,7 +51,13 @@ export default function PsbCekPage() {
     <div className="min-h-screen bg-[#EEF8FD] py-10 px-4">
       <Card className="max-w-md mx-auto p-6 space-y-4">
         <div className="text-center">
-          <img src="/images/logo-alamanah.webp" alt="Logo" className="h-14 mx-auto mb-2" />
+          <Image
+            src="/images/logo-alamanah.webp"
+            alt="Logo"
+            width={140}
+            height={56}
+            className="h-14 w-auto mx-auto mb-2"
+          />
           <h1 className="text-lg font-bold text-slate-800">
             Cek Status Pendaftaran PSB
           </h1>

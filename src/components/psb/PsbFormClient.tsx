@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { toast } from "sonner";
 import { CheckCircle2, Copy, Upload } from "lucide-react";
@@ -8,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { compressImageToWebp } from "@/lib/compressImage";
 
 const PRODI_LIST = [
   "S1 Pendidikan Agama Islam",
@@ -55,9 +57,10 @@ export default function PsbFormClient({
 
     setSubmitting(true);
     try {
+      const compressed = await compressImageToWebp(file);
       const fd = new FormData();
       Object.entries(form).forEach(([k, v]) => fd.append(k, v));
-      fd.append("buktiPembayaran", file);
+      fd.append("buktiPembayaran", compressed);
 
       const res = await fetch("/api/psb", { method: "POST", body: fd });
       const json = await res.json();
@@ -106,7 +109,13 @@ export default function PsbFormClient({
     <div className="min-h-screen bg-[#EEF8FD] py-8 px-4">
       <div className="max-w-xl mx-auto space-y-4">
         <div className="text-center space-y-1">
-          <img src="/images/logo-alamanah.webp" alt="Logo" className="h-16 mx-auto" />
+          <Image
+            src="/images/logo-alamanah.webp"
+            alt="Logo"
+            width={160}
+            height={64}
+            className="h-16 w-auto mx-auto"
+          />
           <h1 className="text-xl font-bold text-slate-800">
             Pendaftaran Santri Baru (PSB)
           </h1>

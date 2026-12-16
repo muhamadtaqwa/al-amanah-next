@@ -302,7 +302,7 @@ export default function QrClient({ user }: { user: AppUser }) {
                 Masukkan NIS atau gunakan scanner barcode USB.
               </p>
               <Input
-                placeholder="Contoh: PA01 atau PI01"
+                placeholder="Masukkan NIS santri"
                 value={nis}
                 onChange={(e) => setNis(e.target.value)}
                 autoFocus

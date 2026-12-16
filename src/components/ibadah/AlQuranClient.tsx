@@ -58,7 +58,7 @@ export default function AlQuranClient() {
       {!selectedSurah ? (
         <>
           <Input
-            placeholder="Cari surah (contoh: Yasin, Al-Mulk, 36)..."
+            placeholder="Cari nama atau nomor surah..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />

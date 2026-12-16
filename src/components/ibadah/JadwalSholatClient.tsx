@@ -2,28 +2,16 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { CloudSun, MapPin, Bell, BellOff, Loader2 } from "lucide-react";
+import { CloudSun, MapPin, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-
-type AdzanKey = "subuh" | "dzuhur" | "ashar" | "maghrib" | "isya";
-
-interface NotifPrefs {
-  subuh: boolean;
-  dzuhur: boolean;
-  ashar: boolean;
-  maghrib: boolean;
-  isya: boolean;
-}
 
 export default function JadwalSholatClient({
   initialLatitude,
   initialLongitude,
-  initialNotif,
 }: {
   initialLatitude: number | null;
   initialLongitude: number | null;
-  initialNotif: NotifPrefs;
 }) {
   const [timings, setTimings] = useState<Record<string, string> | null>(null);
   const [kota, setKota] = useState("Semarang");
@@ -33,7 +21,6 @@ export default function JadwalSholatClient({
       : null
   );
   const [detecting, setDetecting] = useState(false);
-  const [notif, setNotif] = useState<NotifPrefs>(initialNotif);
 
   useEffect(() => {
     const url = coords
@@ -83,38 +70,14 @@ export default function JadwalSholatClient({
     );
   };
 
-  const handleToggleNotif = async (key: AdzanKey) => {
-    const nextValue = !notif[key];
-    setNotif((prev) => ({ ...prev, [key]: nextValue }));
-
-    try {
-      const res = await fetch("/api/simpan-notif-adzan", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ key, value: nextValue }),
-      });
-      if (!res.ok) {
-        setNotif((prev) => ({ ...prev, [key]: !nextValue }));
-        toast.error("Gagal menyimpan preferensi notifikasi.");
-        return;
-      }
-      toast.success(
-        `Pengingat ${key} ${nextValue ? "diaktifkan" : "dinonaktifkan"}.`
-      );
-    } catch {
-      setNotif((prev) => ({ ...prev, [key]: !nextValue }));
-      toast.error("Gagal menyimpan preferensi notifikasi.");
-    }
-  };
-
-  const list: { key: string; label: string; notifKey?: AdzanKey }[] = [
+  const list: { key: string; label: string }[] = [
     { key: "Imsak", label: "Imsak" },
-    { key: "Fajr", label: "Subuh", notifKey: "subuh" },
+    { key: "Fajr", label: "Subuh" },
     { key: "Sunrise", label: "Terbit" },
-    { key: "Dhuhr", label: "Dzuhur", notifKey: "dzuhur" },
-    { key: "Asr", label: "Ashar", notifKey: "ashar" },
-    { key: "Maghrib", label: "Maghrib", notifKey: "maghrib" },
-    { key: "Isha", label: "Isya", notifKey: "isya" },
+    { key: "Dhuhr", label: "Dzuhur" },
+    { key: "Asr", label: "Ashar" },
+    { key: "Maghrib", label: "Maghrib" },
+    { key: "Isha", label: "Isya" },
   ];
 
   return (
@@ -174,34 +137,9 @@ export default function JadwalSholatClient({
               <span className="text-sm font-semibold text-slate-700">
                 {item.label}
               </span>
-              <div className="flex items-center gap-3">
-                <span className="text-sm font-bold font-mono text-[#3D7ABA]">
-                  {timings[item.key]}
-                </span>
-                {item.notifKey && (
-                  <button
-                    type="button"
-                    onClick={() => handleToggleNotif(item.notifKey!)}
-                    aria-label={`Notifikasi ${item.label}`}
-                    title={
-                      notif[item.notifKey]
-                        ? `Matikan pengingat ${item.label}`
-                        : `Aktifkan pengingat ${item.label}`
-                    }
-                    className={`p-1.5 rounded-xl transition ${
-                      notif[item.notifKey]
-                        ? "bg-sky-100 text-[#3D7ABA]"
-                        : "bg-slate-100 text-slate-400 hover:text-slate-600"
-                    }`}
-                  >
-                    {notif[item.notifKey] ? (
-                      <Bell className="w-4 h-4" />
-                    ) : (
-                      <BellOff className="w-4 h-4" />
-                    )}
-                  </button>
-                )}
-              </div>
+              <span className="text-sm font-bold font-mono text-[#3D7ABA]">
+                {timings[item.key]}
+              </span>
             </div>
           ))
         )}

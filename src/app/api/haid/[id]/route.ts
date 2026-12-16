@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { parsePositiveInt } from "@/lib/utils";
+import { haidSelesaiSchema } from "@/lib/validations";
 
 function canAccessHaidRecord(
   user: NonNullable<Awaited<ReturnType<typeof getSessionUser>>>,
@@ -16,7 +17,7 @@ function canAccessHaidRecord(
 }
 
 export async function PUT(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const user = await getSessionUser();
@@ -40,14 +41,35 @@ export async function PUT(
       return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
 
-    const now = new Date();
-    const durasiHari =
-      Math.round(((now.getTime() - record.tglMulai.getTime()) / 86400000) * 10) / 10;
+    const rawBody = await request.json().catch(() => ({}));
+    const parsed = haidSelesaiSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { message: parsed.error.issues[0]?.message || "Data tidak valid" },
+        { status: 400 }
+      );
+    }
+
+    const tglSelesai = parsed.data.tglSelesai
+      ? new Date(parsed.data.tglSelesai)
+      : new Date();
+    if (Number.isNaN(tglSelesai.getTime()) || tglSelesai < record.tglMulai) {
+      return NextResponse.json(
+        { message: "Tanggal selesai tidak boleh lebih awal dari tanggal mulai." },
+        { status: 400 }
+      );
+    }
+
+    const diffHours = Math.max(
+      1,
+      (tglSelesai.getTime() - record.tglMulai.getTime()) / 3600000
+    );
+    const durasiHari = Math.round((diffHours / 24) * 10) / 10;
     const status = durasiHari > 15 ? "istihadhah" : "suci";
 
     const updated = await prisma.haidRecord.update({
       where: { id: record.id },
-      data: { tglSelesai: now, durasiHari, status },
+      data: { tglSelesai, durasiHari, status },
     });
 
     return NextResponse.json({ record: updated });

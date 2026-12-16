@@ -122,7 +122,7 @@ export default function InventarisClient({ items }: { items: InventarisItem[] })
               <div className="space-y-1">
                 <Label>Kode *</Label>
                 <Input
-                  placeholder="INV-001"
+                  placeholder="Masukkan kode barang"
                   value={form.kode}
                   onChange={(e) => setForm({ ...form, kode: e.target.value })}
                   required

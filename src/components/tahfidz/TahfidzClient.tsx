@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Plus, ChevronLeft, ChevronRight, Pencil, History } from "lucide-react";
+import { Plus, ChevronLeft, ChevronRight, Pencil } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -388,26 +388,6 @@ export default function TahfidzClient({
                   </div>
                 </div>
               )}
-              <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => bukaDetail(r.nis, r.nama)}
-                  className="text-xs font-semibold text-[#3D7ABA] hover:underline flex items-center gap-1"
-                >
-                  <History className="w-3.5 h-3.5" />
-                  Riwayat
-                </button>
-                {canInput && r.setoranTerakhir && (
-                  <button
-                    type="button"
-                    onClick={() => bukaEdit(r.nis, r.setoranTerakhir!)}
-                    className="text-xs font-semibold text-amber-600 hover:underline flex items-center gap-1"
-                  >
-                    <Pencil className="w-3.5 h-3.5" />
-                    Edit
-                  </button>
-                )}
-              </div>
             </Card>
           ))}
         </div>
@@ -515,7 +495,7 @@ export default function TahfidzClient({
 
             <Input
               type="number"
-              placeholder="Sampai Ayat"
+              placeholder="Masukkan nomor ayat terakhir"
               value={form.sampaiAyat}
               onChange={(e) => setForm({ ...form, sampaiAyat: e.target.value })}
               required
