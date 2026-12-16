@@ -38,6 +38,9 @@ export default function PsbCekPage() {
         return;
       }
       setHasil(json.hasil);
+    } catch {
+      setHasil(null);
+      toast.error("Gagal terhubung ke server.");
     } finally {
       setLoading(false);
     }
@@ -47,7 +50,7 @@ export default function PsbCekPage() {
     <div className="min-h-screen bg-[#EEF8FD] py-10 px-4">
       <Card className="max-w-md mx-auto p-6 space-y-4">
         <div className="text-center">
-          <img src="/images/logo-alamanah.png" alt="Logo" className="h-14 mx-auto mb-2" />
+          <img src="/images/logo-alamanah.webp" alt="Logo" className="h-14 mx-auto mb-2" />
           <h1 className="text-lg font-bold text-slate-800">
             Cek Status Pendaftaran PSB
           </h1>
@@ -98,7 +101,7 @@ export default function PsbCekPage() {
             )}
             <div className="pt-2">
               <Link
-                href={`/psb/cetak/${hasil.id}`}
+                href={`/psb/cetak/${hasil.id}?nik=${encodeURIComponent(hasil.nik)}`}
                 className="block w-full text-center py-2 rounded-2xl bg-gradient-to-r from-[#3D7ABA] to-[#20B5E8] text-white text-xs font-semibold shadow"
               >
                 Cetak Formulir

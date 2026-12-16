@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { catatCashflowOtomatis } from "@/lib/cashflow";
+import { parsePositiveInt } from "@/lib/utils";
 
 const verifikasiSchema = z.object({
   statusVerifikasi: z.enum(["lunas", "ditolak"]),
@@ -20,7 +21,10 @@ export async function POST(
 
   try {
     const { id } = await params;
-    const pembayaranId = Number(id);
+    const pembayaranId = parsePositiveInt(id);
+    if (!pembayaranId) {
+      return NextResponse.json({ message: "ID tidak valid" }, { status: 400 });
+    }
     const body = await request.json();
     const parsed = verifikasiSchema.safeParse(body);
 

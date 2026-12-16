@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { ustadzSchema } from "@/lib/validations";
+import { parsePositiveInt } from "@/lib/utils";
 
 export async function PUT(
   request: Request,
@@ -15,7 +16,10 @@ export async function PUT(
 
   try {
     const { id } = await params;
-    const ustadzId = Number(id);
+    const ustadzId = parsePositiveInt(id);
+    if (!ustadzId) {
+      return NextResponse.json({ message: "ID tidak valid" }, { status: 400 });
+    }
     const body = await request.json();
     const parsed = ustadzSchema.safeParse(body);
 
@@ -63,7 +67,10 @@ export async function DELETE(
 
   try {
     const { id } = await params;
-    const ustadzId = Number(id);
+    const ustadzId = parsePositiveInt(id);
+    if (!ustadzId) {
+      return NextResponse.json({ message: "ID tidak valid" }, { status: 400 });
+    }
     const existing = await prisma.ustadz.findUnique({ where: { id: ustadzId } });
     if (!existing) {
       return NextResponse.json({ message: "Ustadz tidak ditemukan" }, { status: 404 });

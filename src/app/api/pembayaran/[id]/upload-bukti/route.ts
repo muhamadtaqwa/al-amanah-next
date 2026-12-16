@@ -3,6 +3,7 @@ import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
+import { mimeToImageExt, parsePositiveInt } from "@/lib/utils";
 
 export async function POST(
   request: Request,
@@ -15,14 +16,18 @@ export async function POST(
 
   try {
     const { id } = await params;
-    const pembayaranId = Number(id);
+    const pembayaranId = parsePositiveInt(id);
+    if (!pembayaranId) {
+      return NextResponse.json({ message: "ID tidak valid" }, { status: 400 });
+    }
     const p = await prisma.pembayaran.findUnique({ where: { id: pembayaranId } });
 
     if (!p) {
       return NextResponse.json({ message: "Tagihan tidak ditemukan" }, { status: 404 });
     }
 
-    if (user.role === "santri" && user.santri?.nis !== p.nis) {
+    const isOwner = user.role === "santri" && user.santri?.nis === p.nis;
+    if (user.role !== "admin" && !isOwner) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
 
@@ -42,7 +47,7 @@ export async function POST(
       return NextResponse.json({ message: "Format gambar harus JPG/PNG/WEBP" }, { status: 400 });
     }
 
-    const ext = file.name.split(".").pop() || "jpg";
+    const ext = mimeToImageExt(file.type);
     const filename = `bukti-${pembayaranId}-${Date.now()}.${ext}`;
     const uploadDir = path.join(process.cwd(), "public", "uploads", "bukti");
     await mkdir(uploadDir, { recursive: true });

@@ -106,7 +106,7 @@ export default function PsbFormClient({
     <div className="min-h-screen bg-[#EEF8FD] py-8 px-4">
       <div className="max-w-xl mx-auto space-y-4">
         <div className="text-center space-y-1">
-          <img src="/images/logo-alamanah.png" alt="Logo" className="h-16 mx-auto" />
+          <img src="/images/logo-alamanah.webp" alt="Logo" className="h-16 mx-auto" />
           <h1 className="text-xl font-bold text-slate-800">
             Pendaftaran Santri Baru (PSB)
           </h1>

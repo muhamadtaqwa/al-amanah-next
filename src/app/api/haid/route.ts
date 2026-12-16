@@ -37,22 +37,43 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: "Santri wajib dipilih" }, { status: 400 });
     }
 
-    const active = await prisma.haidRecord.findFirst({
-      where: { santriId, tglSelesai: null },
-    });
-    if (active) {
+    const tglMulai = parsed.data.tglMulai ? new Date(parsed.data.tglMulai) : new Date();
+    const tglSelesai = parsed.data.tglSelesai ? new Date(parsed.data.tglSelesai) : null;
+
+    if (tglSelesai && tglSelesai < tglMulai) {
       return NextResponse.json(
-        { message: "Masih ada catatan haid aktif yang belum selesai." },
+        { message: "Tanggal selesai tidak boleh lebih awal dari tanggal mulai." },
         { status: 400 }
       );
     }
 
-    const tglMulai = parsed.data.tglMulai ? new Date(parsed.data.tglMulai) : new Date();
+    if (!tglSelesai) {
+      const active = await prisma.haidRecord.findFirst({
+        where: { santriId, tglSelesai: null },
+      });
+      if (active) {
+        return NextResponse.json(
+          { message: "Masih ada catatan haid aktif yang belum selesai." },
+          { status: 400 }
+        );
+      }
+    }
+
+    let durasiHari: number | null = null;
+    let status = "haid";
+    if (tglSelesai) {
+      durasiHari =
+        Math.round(((tglSelesai.getTime() - tglMulai.getTime()) / 86400000) * 10) / 10;
+      status = durasiHari > 15 ? "istihadhah" : "suci";
+    }
+
     const created = await prisma.haidRecord.create({
       data: {
         santriId,
         tglMulai,
-        status: "haid",
+        tglSelesai,
+        durasiHari,
+        status,
         warnaDarah: parsed.data.warnaDarah || null,
         catatan: parsed.data.catatan || null,
         createdBy: user.id,

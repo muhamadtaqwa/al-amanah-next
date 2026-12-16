@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { pembayaranUpdateSchema } from "@/lib/validations";
+import { parsePositiveInt } from "@/lib/utils";
 
 export async function PUT(
   request: Request,
@@ -14,7 +15,10 @@ export async function PUT(
 
   try {
     const { id } = await params;
-    const pembayaranId = Number(id);
+    const pembayaranId = parsePositiveInt(id);
+    if (!pembayaranId) {
+      return NextResponse.json({ message: "ID tidak valid" }, { status: 400 });
+    }
     const body = await request.json();
     const parsed = pembayaranUpdateSchema.safeParse(body);
 
@@ -48,7 +52,10 @@ export async function DELETE(
 
   try {
     const { id } = await params;
-    const pembayaranId = Number(id);
+    const pembayaranId = parsePositiveInt(id);
+    if (!pembayaranId) {
+      return NextResponse.json({ message: "ID tidak valid" }, { status: 400 });
+    }
 
     await prisma.$transaction(async (tx) => {
       await tx.cashflow.deleteMany({ where: { pembayaranId } });

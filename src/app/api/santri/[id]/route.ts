@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { santriSchema } from "@/lib/validations";
+import { parsePositiveInt } from "@/lib/utils";
 
 export async function PUT(
   request: Request,
@@ -15,7 +16,10 @@ export async function PUT(
 
   try {
     const { id } = await params;
-    const santriId = Number(id);
+    const santriId = parsePositiveInt(id);
+    if (!santriId) {
+      return NextResponse.json({ message: "ID tidak valid" }, { status: 400 });
+    }
     const body = await request.json();
     const parsed = santriSchema.safeParse(body);
 
@@ -63,7 +67,10 @@ export async function DELETE(
 
   try {
     const { id } = await params;
-    const santriId = Number(id);
+    const santriId = parsePositiveInt(id);
+    if (!santriId) {
+      return NextResponse.json({ message: "ID tidak valid" }, { status: 400 });
+    }
     const existing = await prisma.santri.findUnique({ where: { id: santriId } });
     if (!existing) {
       return NextResponse.json({ message: "Santri tidak ditemukan" }, { status: 404 });

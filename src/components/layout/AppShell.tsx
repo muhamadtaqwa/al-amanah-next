@@ -187,7 +187,7 @@ export default function AppShell({
           {!collapsed && (
             <div className="absolute left-1/2 -translate-x-1/2 flex items-center pointer-events-none">
               <img
-                src="/images/logo-alamanah.png"
+                src="/images/logo-alamanah.webp"
                 alt="Logo"
                 className="h-7 w-auto object-contain"
               />

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
+import { parsePositiveInt } from "@/lib/utils";
 
 export async function PUT(
   _request: Request,
@@ -13,7 +14,10 @@ export async function PUT(
 
   try {
     const { id } = await params;
-    const psbId = Number(id);
+    const psbId = parsePositiveInt(id);
+    if (!psbId) {
+      return NextResponse.json({ message: "ID tidak valid" }, { status: 400 });
+    }
 
     await prisma.$transaction(async (tx) => {
       const psb = await tx.psb.findUnique({ where: { id: psbId } });

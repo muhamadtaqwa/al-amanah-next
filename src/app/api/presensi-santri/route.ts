@@ -30,39 +30,43 @@ export async function POST(request: Request) {
     const tanggal = formatJakartaDate(now);
     const jam = formatJakartaTime(now);
 
-    const sedangIzin = await prisma.izinSantri.findFirst({
-      where: {
-        nis,
-        tanggal: { lte: tanggal },
-        OR: [
-          { tanggalSelesai: { gte: tanggal } },
-          { tanggalSelesai: null, tanggal: { gte: tanggal } },
-        ],
-      },
-      select: { id: true },
+    const result = await prisma.$transaction(async (tx) => {
+      const [sedangIzin, sudah] = await Promise.all([
+        tx.izinSantri.findFirst({
+          where: {
+            nis,
+            tanggal: { lte: tanggal },
+            OR: [
+              { tanggalSelesai: { gte: tanggal } },
+              { tanggalSelesai: null, tanggal: { gte: tanggal } },
+            ],
+          },
+          select: { id: true },
+        }),
+        tx.presensiSantri.findFirst({
+          where: { nis, tanggal },
+          select: { id: true },
+        }),
+      ]);
+
+      if (sedangIzin) {
+        return { error: "Santri sedang izin. Batalkan izin dulu untuk presensi." };
+      }
+      if (sudah) {
+        return { error: "Santri sudah presensi hari ini." };
+      }
+
+      const created = await tx.presensiSantri.create({
+        data: { nis, tanggal, jam },
+      });
+      return { created };
     });
-    if (sedangIzin) {
-      return NextResponse.json(
-        { message: "Santri sedang izin. Batalkan izin dulu untuk presensi." },
-        { status: 400 }
-      );
+
+    if ("error" in result) {
+      return NextResponse.json({ message: result.error }, { status: 400 });
     }
 
-    const sudah = await prisma.presensiSantri.findFirst({
-      where: { nis, tanggal },
-    });
-    if (sudah) {
-      return NextResponse.json(
-        { message: "Santri sudah presensi hari ini." },
-        { status: 400 }
-      );
-    }
-
-    const created = await prisma.presensiSantri.create({
-      data: { nis, tanggal, jam },
-    });
-
-    return NextResponse.json({ presensi: created, santri }, { status: 201 });
+    return NextResponse.json({ presensi: result.created, santri }, { status: 201 });
   } catch (error) {
     console.error("Create presensi santri error:", error);
     return NextResponse.json({ message: "Gagal menyimpan presensi." }, { status: 500 });

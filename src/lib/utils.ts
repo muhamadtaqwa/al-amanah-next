@@ -32,3 +32,14 @@ export function formatJakartaTime(date: Date = new Date()): string {
 export function getNowMs(): number {
   return Date.now();
 }
+
+export function parsePositiveInt(value: string): number | null {
+  const num = Number(value);
+  return Number.isInteger(num) && num > 0 ? num : null;
+}
+
+export function mimeToImageExt(mime: string): string {
+  if (mime === "image/png") return "png";
+  if (mime === "image/webp") return "webp";
+  return "jpg";
+}

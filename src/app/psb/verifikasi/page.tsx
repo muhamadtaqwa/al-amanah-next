@@ -11,6 +11,7 @@ export default async function PsbVerifikasiPage() {
 
   const pendaftar = await prisma.psb.findMany({
     orderBy: { createdAt: "desc" },
+    take: 200,
   });
 
   return (

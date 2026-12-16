@@ -74,7 +74,7 @@ export default function LoginPage() {
         <div className="grid md:grid-cols-2 items-center">
           <div className="hidden md:flex flex-col items-center justify-center p-10 text-center">
             <img
-              src="/images/logo-alamanah.png"
+              src="/images/logo-alamanah.webp"
               alt="Logo Al-Amanah"
               className="w-64 mb-6"
             />
@@ -92,7 +92,7 @@ export default function LoginPage() {
           <div className="w-full max-w-md mx-auto md:mx-0 md:ml-auto">
             <div className="mb-8 text-center md:hidden">
               <img
-                src="/images/logo-alamanah.png"
+                src="/images/logo-alamanah.webp"
                 alt="Logo Al-Amanah"
                 className="mx-auto w-56"
               />

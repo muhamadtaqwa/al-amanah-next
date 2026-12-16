@@ -3,6 +3,7 @@ import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import { prisma } from "@/lib/prisma";
 import { psbSchema } from "@/lib/validations";
+import { mimeToImageExt } from "@/lib/utils";
 
 export async function POST(request: Request) {
   try {
@@ -31,8 +32,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const existsPsb = await prisma.psb.findUnique({ where: { nik: parsed.data.nik } });
-    const existsSantri = await prisma.santri.findFirst({ where: { nik: parsed.data.nik } });
+    const [existsPsb, existsSantri] = await Promise.all([
+      prisma.psb.findUnique({ where: { nik: parsed.data.nik } }),
+      prisma.santri.findFirst({ where: { nik: parsed.data.nik } }),
+    ]);
     if (existsPsb || existsSantri) {
       return NextResponse.json(
         { message: "NIK sudah terdaftar." },
@@ -57,7 +60,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: "Format gambar harus JPG/PNG/WEBP" }, { status: 400 });
     }
 
-    const ext = file.name.split(".").pop() || "jpg";
+    const ext = mimeToImageExt(file.type);
     const filename = `bukti-psb-${Date.now()}-${parsed.data.nik}.${ext}`;
     const uploadDir = path.join(process.cwd(), "public", "uploads", "bukti-psb");
     await mkdir(uploadDir, { recursive: true });

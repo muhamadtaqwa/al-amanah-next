@@ -9,15 +9,20 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "Forbidden" }, { status: 403 });
   }
 
-  const body = await request.json();
-  const parsed = pinjamGedungSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json(
-      { message: parsed.error.issues[0]?.message || "Data tidak valid" },
-      { status: 400 }
-    );
-  }
+  try {
+    const body = await request.json();
+    const parsed = pinjamGedungSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { message: parsed.error.issues[0]?.message || "Data tidak valid" },
+        { status: 400 }
+      );
+    }
 
-  const created = await prisma.pinjamGedung.create({ data: parsed.data });
-  return NextResponse.json({ pinjam: created }, { status: 201 });
+    const created = await prisma.pinjamGedung.create({ data: parsed.data });
+    return NextResponse.json({ pinjam: created }, { status: 201 });
+  } catch (error) {
+    console.error("Create pinjam gedung error:", error);
+    return NextResponse.json({ message: "Gagal menyimpan peminjaman." }, { status: 500 });
+  }
 }

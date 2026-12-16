@@ -24,15 +24,17 @@ export default async function IzinSantriPage({
   const rows = await prisma.izinSantri.findMany({
     where: {
       tanggal: { lte: endOfMonth },
+      OR: [
+        { tanggalSelesai: { gte: startOfMonth } },
+        { tanggalSelesai: null, tanggal: { gte: startOfMonth } },
+      ],
       ...(user.role === "santri" && user.santri ? { nis: user.santri.nis } : {}),
     },
     include: { santri: { select: { namaLengkap: true } } },
     orderBy: { tanggal: "desc" },
   });
 
-  const izins = rows
-    .filter((i) => (i.tanggalSelesai || i.tanggal) >= startOfMonth)
-    .map((i) => {
+  const izins = rows.map((i) => {
       const s = new Date(`${i.tanggal}T00:00:00`).getTime();
       const e = new Date(`${i.tanggalSelesai || i.tanggal}T00:00:00`).getTime();
       const totalHari = Math.round((e - s) / 86400000) + 1;

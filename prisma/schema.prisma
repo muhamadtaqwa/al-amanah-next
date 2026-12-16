@@ -14,6 +14,11 @@ model User {
   role         String       @default("santri")
   latitude     Float?
   longitude    Float?
+  notifSubuh   Boolean      @default(false) @map("notif_subuh")
+  notifDzuhur  Boolean      @default(false) @map("notif_dzuhur")
+  notifAshar   Boolean      @default(false) @map("notif_ashar")
+  notifMaghrib Boolean      @default(false) @map("notif_maghrib")
+  notifIsya    Boolean      @default(false) @map("notif_isya")
   createdAt    DateTime     @default(now()) @map("created_at")
   updatedAt    DateTime     @updatedAt @map("updated_at")
   santri       Santri?
@@ -107,6 +112,7 @@ model JadwalUstadz {
 
   ustadz Ustadz @relation(fields: [niu], references: [niu], onDelete: Cascade)
 
+  @@index([hari])
   @@map("jadwal_ustadz")
 }
 
@@ -123,6 +129,8 @@ model PresensiUstadz {
 
   ustadz Ustadz @relation(fields: [niu], references: [niu], onDelete: Cascade)
 
+  @@index([tanggal])
+  @@index([niu, tanggal])
   @@map("presensi_ustadz")
 }
 
@@ -136,6 +144,8 @@ model PresensiSantri {
 
   santri Santri @relation(fields: [nis], references: [nis], onDelete: Cascade)
 
+  @@index([tanggal])
+  @@index([nis, tanggal])
   @@map("presensi_santri")
 }
 
@@ -150,6 +160,8 @@ model IzinSantri {
 
   santri Santri @relation(fields: [nis], references: [nis], onDelete: Cascade)
 
+  @@index([tanggal, tanggalSelesai])
+  @@index([nis, tanggal])
   @@map("izin_santri")
 }
 
@@ -170,6 +182,9 @@ model Pembayaran {
   santri  Santri             @relation(fields: [nis], references: [nis], onDelete: Cascade)
   details PembayaranDetail[]
 
+  @@index([jenis])
+  @@index([statusVerifikasi])
+  @@index([nis, jenis])
   @@map("pembayaran")
 }
 
@@ -218,6 +233,8 @@ model Cashflow {
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
+  @@index([kategori, tanggal])
+  @@index([pembayaranId])
   @@map("cashflow")
 }
 
@@ -268,6 +285,8 @@ model Tahfidz {
 
   santri Santri @relation(fields: [nis], references: [nis], onDelete: Cascade)
 
+  @@index([nis, tanggal])
+  @@index([tanggal])
   @@map("tahfidz")
 }
 
@@ -287,6 +306,8 @@ model HaidRecord {
   santri  Santri @relation(fields: [santriId], references: [id], onDelete: Cascade)
   creator User?  @relation(fields: [createdBy], references: [id], onDelete: SetNull)
 
+  @@index([tglSelesai, tglMulai])
+  @@index([santriId, tglMulai])
   @@map("haid_records")
 }
 
@@ -316,6 +337,7 @@ model Timeline {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
+  @@index([tanggal])
   @@map("timeline")
 }
 
@@ -378,5 +400,6 @@ model Login {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([createdAt])
   @@map("logins")
 }

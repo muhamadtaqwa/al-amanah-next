@@ -45,23 +45,23 @@ export async function POST(request: Request) {
       );
     }
 
-    const data = parsed.data;
-    const prefix = data.jenisKelamin === "laki-laki" ? "PA" : "PI";
-
-    const existing = await prisma.santri.findMany({
-      where: { nis: { startsWith: prefix } },
-      select: { nis: true },
-    });
-
-    const maxNum = existing.reduce((max, item) => {
-      const n = parseInt(item.nis.slice(2), 10);
-      return Number.isNaN(n) ? max : Math.max(max, n);
-    }, 0);
-
-    const nis = `${prefix}${String(maxNum + 1).padStart(2, "0")}`;
-    const hashedPassword = await bcrypt.hash(data.password || "santri123", 10);
+    const { password, ...santriData } = parsed.data;
+    const prefix = santriData.jenisKelamin === "laki-laki" ? "PA" : "PI";
+    const hashedPassword = await bcrypt.hash(password || "santri123", 10);
 
     const created = await prisma.$transaction(async (tx) => {
+      const existing = await tx.santri.findMany({
+        where: { nis: { startsWith: prefix } },
+        select: { nis: true },
+      });
+
+      const maxNum = existing.reduce((max, item) => {
+        const n = parseInt(item.nis.slice(2), 10);
+        return Number.isNaN(n) ? max : Math.max(max, n);
+      }, 0);
+
+      const nis = `${prefix}${String(maxNum + 1).padStart(2, "0")}`;
+
       const account = await tx.user.create({
         data: {
           username: nis,
@@ -70,7 +70,6 @@ export async function POST(request: Request) {
         },
       });
 
-      const { password: _pwd, ...santriData } = data;
       return tx.santri.create({
         data: {
           ...santriData,

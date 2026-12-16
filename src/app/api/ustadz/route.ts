@@ -30,17 +30,18 @@ export async function POST(request: Request) {
       );
     }
 
-    const data = parsed.data;
-    const existing = await prisma.ustadz.findMany({ select: { niu: true } });
-    const maxNum = existing.reduce((max, item) => {
-      const n = parseInt(item.niu.replace(/\D/g, ""), 10);
-      return Number.isNaN(n) ? max : Math.max(max, n);
-    }, 0);
-
-    const niu = `U${String(maxNum + 1).padStart(2, "0")}`;
-    const hashedPassword = await bcrypt.hash(data.password || "ustadz123", 10);
+    const { password, ...ustadzData } = parsed.data;
+    const hashedPassword = await bcrypt.hash(password || "ustadz123", 10);
 
     const created = await prisma.$transaction(async (tx) => {
+      const existing = await tx.ustadz.findMany({ select: { niu: true } });
+      const maxNum = existing.reduce((max, item) => {
+        const n = parseInt(item.niu.replace(/\D/g, ""), 10);
+        return Number.isNaN(n) ? max : Math.max(max, n);
+      }, 0);
+
+      const niu = `U${String(maxNum + 1).padStart(2, "0")}`;
+
       const account = await tx.user.create({
         data: {
           username: niu,
@@ -48,7 +49,6 @@ export async function POST(request: Request) {
           role: "ustadz",
         },
       });
-      const { password: _pwd, ...ustadzData } = data;
       return tx.ustadz.create({
         data: {
           ...ustadzData,

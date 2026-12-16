@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Plus, ChevronLeft, ChevronRight } from "lucide-react";
+import { Plus, ChevronLeft, ChevronRight, Pencil, History } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,12 +24,26 @@ interface RekapItem {
   setoranTerakhir: {
     id: number;
     juz: number;
+    suratId: number;
     surat: string;
     sampaiAyat: number;
     tanggal: string;
+    penyimakNis: string;
     penyimak: string;
     keterangan: string;
   } | null;
+}
+
+interface DetailRiwayatItem {
+  id: number;
+  juz: number;
+  suratId: number;
+  surat: string;
+  sampaiAyat: number;
+  tanggal: string;
+  keterangan: string;
+  penyimakNis: string;
+  penyimak: string;
 }
 
 interface BulananItem {
@@ -62,7 +76,13 @@ export default function TahfidzClient({
   const [activeTab, setActiveTab] = useState<"riwayat" | "rekap">("riwayat");
   const [search, setSearch] = useState("");
   const [showPopup, setShowPopup] = useState(false);
+  const [editId, setEditId] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailTitle, setDetailTitle] = useState("");
+  const [detailNis, setDetailNis] = useState("");
+  const [detailRiwayat, setDetailRiwayat] = useState<DetailRiwayatItem[]>([]);
   const [form, setForm] = useState({
     nis: "",
     juz: "1",
@@ -106,22 +126,88 @@ export default function TahfidzClient({
       r.nis.toLowerCase().includes(search.toLowerCase())
   );
 
+  const bukaTambah = () => {
+    setEditId(null);
+    setForm({
+      nis: "",
+      juz: "1",
+      surat: "1",
+      sampaiAyat: "",
+      tanggal: formatJakartaDate(),
+      keterangan: "lanjut",
+      penyimak: "",
+    });
+    setShowPopup(true);
+  };
+
+  const bukaEdit = (
+    nis: string,
+    item: {
+      id: number;
+      juz: number;
+      suratId: number;
+      sampaiAyat: number;
+      tanggal: string;
+      keterangan: string;
+      penyimakNis: string;
+    }
+  ) => {
+    setEditId(item.id);
+    setForm({
+      nis,
+      juz: String(item.juz),
+      surat: String(item.suratId),
+      sampaiAyat: String(item.sampaiAyat),
+      tanggal: item.tanggal,
+      keterangan: item.keterangan,
+      penyimak: item.penyimakNis,
+    });
+    setShowPopup(true);
+  };
+
+  const bukaDetail = async (nis: string, nama: string) => {
+    setDetailTitle(`${nama} (${nis})`);
+    setDetailNis(nis);
+    setDetailRiwayat([]);
+    setDetailOpen(true);
+    setDetailLoading(true);
+    try {
+      const res = await fetch(`/api/tahfidz/detail/${encodeURIComponent(nis)}`);
+      const json = await res.json();
+      if (res.ok) {
+        setDetailRiwayat(json.riwayat || []);
+      } else {
+        toast.error(json.message || "Gagal memuat riwayat.");
+      }
+    } finally {
+      setDetailLoading(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const res = await fetch("/api/tahfidz", {
-        method: "POST",
+      const url = editId ? `/api/tahfidz/${editId}` : "/api/tahfidz";
+      const method = editId ? "PUT" : "POST";
+      const res = await fetch(url, {
+        method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
       const json = await res.json();
       if (res.ok) {
-        toast.success("Setoran tahfidz dicatat!");
+        toast.success(
+          editId ? "Setoran tahfidz diperbarui!" : "Setoran tahfidz dicatat!"
+        );
         setShowPopup(false);
+        setEditId(null);
         router.refresh();
+        if (detailOpen && detailNis) {
+          bukaDetail(detailNis, detailTitle.split(" (")[0]);
+        }
       } else {
-        toast.error(json.message || "Gagal mencatat setoran.");
+        toast.error(json.message || "Gagal menyimpan setoran.");
       }
     } finally {
       setSubmitting(false);
@@ -189,7 +275,7 @@ export default function TahfidzClient({
         {canInput && (
           <Button
             size="icon"
-            onClick={() => setShowPopup(true)}
+            onClick={bukaTambah}
             className="shrink-0"
             aria-label="Input Setoran"
             title="Input Setoran"
@@ -302,6 +388,26 @@ export default function TahfidzClient({
                   </div>
                 </div>
               )}
+              <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => bukaDetail(r.nis, r.nama)}
+                  className="text-xs font-semibold text-[#3D7ABA] hover:underline flex items-center gap-1"
+                >
+                  <History className="w-3.5 h-3.5" />
+                  Riwayat
+                </button>
+                {canInput && r.setoranTerakhir && (
+                  <button
+                    type="button"
+                    onClick={() => bukaEdit(r.nis, r.setoranTerakhir!)}
+                    className="text-xs font-semibold text-amber-600 hover:underline flex items-center gap-1"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                    Edit
+                  </button>
+                )}
+              </div>
             </Card>
           ))}
         </div>
@@ -360,13 +466,16 @@ export default function TahfidzClient({
       <Dialog open={showPopup} onOpenChange={setShowPopup}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Input Setoran Tahfidz</DialogTitle>
+            <DialogTitle>
+              {editId ? "Edit Setoran Tahfidz" : "Input Setoran Tahfidz"}
+            </DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-3">
             <select
               value={form.nis}
               onChange={(e) => setForm({ ...form, nis: e.target.value })}
-              className="h-10 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm outline-none"
+              className="h-10 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm outline-none disabled:bg-slate-100"
+              disabled={!!editId}
               required
             >
               <option value="">Pilih Santri</option>
@@ -453,10 +562,64 @@ export default function TahfidzClient({
                 Batal
               </Button>
               <Button type="submit" className="flex-1" disabled={submitting}>
-                Simpan
+                {editId ? "Update" : "Simpan"}
               </Button>
             </div>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={detailOpen} onOpenChange={setDetailOpen}>
+        <DialogContent className="max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Riwayat Tahfidz — {detailTitle}</DialogTitle>
+          </DialogHeader>
+          {detailLoading ? (
+            <p className="text-xs text-slate-400 text-center py-6">
+              Memuat riwayat...
+            </p>
+          ) : detailRiwayat.length === 0 ? (
+            <p className="text-xs text-slate-400 text-center py-6">
+              Belum ada riwayat setoran.
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {detailRiwayat.map((item) => (
+                <div
+                  key={item.id}
+                  className="p-3 rounded-xl border border-slate-100 bg-slate-50/70 flex items-start justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-slate-800">
+                      Juz {item.juz} • {item.surat} (Ayat {item.sampaiAyat})
+                    </p>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      {formatTanggal(item.tanggal)} • Penyimak: {item.penyimak}
+                    </p>
+                    <span
+                      className={`inline-block text-[10px] font-semibold mt-1 ${
+                        item.keterangan === "lanjut"
+                          ? "text-emerald-600"
+                          : "text-red-500"
+                      }`}
+                    >
+                      {item.keterangan === "lanjut" ? "Ziyadah" : "Muraja'ah"}
+                    </span>
+                  </div>
+                  {canInput && (
+                    <button
+                      type="button"
+                      onClick={() => bukaEdit(detailNis, item)}
+                      className="text-xs font-semibold text-amber-600 hover:underline shrink-0 flex items-center gap-1"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                      Edit
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>

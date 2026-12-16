@@ -17,17 +17,6 @@ export const metadata: Metadata = {
   },
 };
 
-const themeScript = `
-  (function() {
-    try {
-      var saved = localStorage.getItem("al-amanah-theme");
-      var isDark = saved === "dark" || (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches);
-      document.documentElement.classList.toggle("dark", isDark);
-      document.documentElement.style.colorScheme = isDark ? "dark" : "light";
-    } catch (e) {}
-  })();
-`;
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -35,9 +24,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
       <body className={`${poppins.className} bg-[#EEF8FD] dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased transition-colors duration-200`}>
         <ThemeProvider>{children}</ThemeProvider>
       </body>

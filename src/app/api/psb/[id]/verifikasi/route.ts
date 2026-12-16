@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { psbVerifikasiSchema } from "@/lib/validations";
+import { parsePositiveInt } from "@/lib/utils";
 
 export async function PUT(
   request: Request,
@@ -15,7 +16,10 @@ export async function PUT(
 
   try {
     const { id } = await params;
-    const psbId = Number(id);
+    const psbId = parsePositiveInt(id);
+    if (!psbId) {
+      return NextResponse.json({ message: "ID tidak valid" }, { status: 400 });
+    }
     const body = await request.json();
     const parsed = psbVerifikasiSchema.safeParse(body);
     if (!parsed.success) {

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { cashflowUpdateSchema } from "@/lib/validations";
 import { canInputCashflow } from "@/lib/cashflow";
+import { parsePositiveInt } from "@/lib/utils";
 
 export async function PUT(
   request: Request,
@@ -15,6 +16,10 @@ export async function PUT(
 
   try {
     const { id } = await params;
+    const cashflowId = parsePositiveInt(id);
+    if (!cashflowId) {
+      return NextResponse.json({ message: "ID tidak valid" }, { status: 400 });
+    }
     const body = await request.json();
     const parsed = cashflowUpdateSchema.safeParse(body);
     if (!parsed.success) {
@@ -25,7 +30,7 @@ export async function PUT(
     }
 
     const updated = await prisma.cashflow.update({
-      where: { id: Number(id) },
+      where: { id: cashflowId },
       data: parsed.data,
     });
     return NextResponse.json({ cashflow: updated });
@@ -46,7 +51,11 @@ export async function DELETE(
 
   try {
     const { id } = await params;
-    await prisma.cashflow.delete({ where: { id: Number(id) } });
+    const cashflowId = parsePositiveInt(id);
+    if (!cashflowId) {
+      return NextResponse.json({ message: "ID tidak valid" }, { status: 400 });
+    }
+    await prisma.cashflow.delete({ where: { id: cashflowId } });
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Delete cashflow error:", error);

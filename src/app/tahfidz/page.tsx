@@ -83,9 +83,11 @@ export default async function TahfidzPage({
         ? {
             id: setoran.id,
             juz: setoran.juz,
+            suratId: setoran.surat,
             surat: NAMA_SURAT[setoran.surat] || `Surat ${setoran.surat}`,
             sampaiAyat: setoran.sampaiAyat,
             tanggal: setoran.tanggal,
+            penyimakNis: setoran.penyimak,
             penyimak: santriByNis.get(setoran.penyimak) || setoran.penyimak,
             keterangan: setoran.keterangan,
           }

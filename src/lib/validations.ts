@@ -134,6 +134,8 @@ export const tahfidzSchema = z.object({
   penyimak: z.string().trim().min(1, "Penyimak wajib dipilih"),
 });
 
+export const tahfidzUpdateSchema = tahfidzSchema.omit({ nis: true });
+
 export const timelineSchema = z.object({
   tanggal: z.string().trim().min(1, "Tanggal wajib diisi"),
   waktu: z.string().optional().nullable(),
@@ -144,6 +146,7 @@ export const timelineSchema = z.object({
 export const haidStartSchema = z.object({
   santriId: z.coerce.number().int().optional(),
   tglMulai: z.string().optional(),
+  tglSelesai: z.string().optional().nullable(),
   warnaDarah: z.string().optional().nullable(),
   catatan: z.string().optional().nullable(),
 });
@@ -212,4 +215,50 @@ export const letterSchema = z.object({
 export const gantiPasswordSchema = z.object({
   passwordLama: z.string().min(1, "Password lama wajib diisi"),
   passwordBaru: z.string().min(6, "Password baru minimal 6 karakter"),
+});
+
+export const profilUstadzUpdateSchema = z.object({
+  namaLengkap: z.string().trim().min(2, "Nama lengkap wajib diisi"),
+  nipNuptk: z.string().optional().nullable(),
+  nik: z.string().optional().nullable(),
+  tempatLahir: z.string().optional().nullable(),
+  tanggalLahir: z.string().optional().nullable(),
+  jenisKelamin: z.enum(["laki-laki", "perempuan"]).optional(),
+  pendidikanTerakhir: z.string().optional().nullable(),
+  alamat: z.string().optional().nullable(),
+  nomorHp: z.string().optional().nullable(),
+});
+
+export const profilSantriUpdateSchema = z.object({
+  namaLengkap: z.string().trim().min(2, "Nama lengkap wajib diisi"),
+  nik: z.string().optional().nullable(),
+  tempatLahir: z.string().optional().nullable(),
+  tanggalLahir: z.string().optional().nullable(),
+  jenisKelamin: z.enum(["laki-laki", "perempuan"]).optional(),
+  alamat: z.string().optional().nullable(),
+  desa: z.string().optional().nullable(),
+  kecamatan: z.string().optional().nullable(),
+  kabupaten: z.string().optional().nullable(),
+  provinsi: z.string().optional().nullable(),
+  programStudi: z.string().optional().nullable(),
+  angkatan: z.string().optional().nullable(),
+  kamar: z.string().optional().nullable(),
+  nomorHp: z.string().optional().nullable(),
+  namaAyah: z.string().optional().nullable(),
+  nikAyah: z.string().optional().nullable(),
+  pekerjaanAyah: z.string().optional().nullable(),
+  namaIbu: z.string().optional().nullable(),
+  nikIbu: z.string().optional().nullable(),
+  pekerjaanIbu: z.string().optional().nullable(),
+  noHpOrangTua: z.string().optional().nullable(),
+});
+
+export const simpanLokasiSchema = z.object({
+  latitude: z.coerce.number().min(-90).max(90),
+  longitude: z.coerce.number().min(-180).max(180),
+});
+
+export const simpanNotifAdzanSchema = z.object({
+  key: z.enum(["subuh", "dzuhur", "ashar", "maghrib", "isya"]),
+  value: z.boolean(),
 });

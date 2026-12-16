@@ -13,8 +13,16 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const kategori = searchParams.get("kategori") || "kas_putra";
   const now = new Date();
-  const bulan = Number(searchParams.get("bulan") || now.getMonth() + 1);
-  const tahun = Number(searchParams.get("tahun") || now.getFullYear());
+  const rawBulan = Number(searchParams.get("bulan"));
+  const rawTahun = Number(searchParams.get("tahun"));
+  const bulan =
+    Number.isInteger(rawBulan) && rawBulan >= 1 && rawBulan <= 12
+      ? rawBulan
+      : now.getMonth() + 1;
+  const tahun =
+    Number.isInteger(rawTahun) && rawTahun >= 2000 && rawTahun <= 2100
+      ? rawTahun
+      : now.getFullYear();
 
   const monthPrefix = `${tahun}-${String(bulan).padStart(2, "0")}`;
   const firstDayOfMonth = `${monthPrefix}-01`;

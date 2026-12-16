@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { formatJakartaDate } from "./utils";
 
 export const NIS_BENDAHARA = ["PA01", "PA07", "PI02"];
 
@@ -43,7 +44,7 @@ export async function catatCashflowOtomatis(
 
   if (!kategoriCashflow) return;
 
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = formatJakartaDate();
   await tx.cashflow.create({
     data: {
       kategori: kategoriCashflow,

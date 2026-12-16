@@ -71,7 +71,7 @@ export default function PsbCetakClient({ data }: { data: PsbCetakData }) {
         <div className="border-b-4 border-slate-800 pb-4 mb-6 text-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/logo-alamanah.png"
+            src="/images/logo-alamanah.webp"
             alt="Logo"
             className="h-24 mx-auto mb-3 print:h-20"
           />

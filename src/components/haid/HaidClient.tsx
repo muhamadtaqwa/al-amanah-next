@@ -54,6 +54,8 @@ export default function HaidClient({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [santriId, setSantriId] = useState("");
+  const [tglMulai, setTglMulai] = useState("");
+  const [tglSelesai, setTglSelesai] = useState("");
   const [catatan, setCatatan] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -73,13 +75,19 @@ export default function HaidClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           santriId: isAdmin ? Number(santriId) : undefined,
+          tglMulai: tglMulai || undefined,
+          tglSelesai: tglSelesai || null,
           catatan: catatan || null,
         }),
       });
       const json = await res.json();
       if (res.ok) {
-        toast.success("Catatan haid dimulai!");
+        toast.success(
+          tglSelesai ? "Riwayat haid dicatat!" : "Catatan haid dimulai!"
+        );
         setOpen(false);
+        setTglMulai("");
+        setTglSelesai("");
         setCatatan("");
         router.refresh();
       } else {
@@ -238,6 +246,24 @@ export default function HaidClient({
                   </option>
                 ))}
               </select>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-1 min-w-0">
+                <Label>Tanggal Mulai</Label>
+                <Input
+                  type="date"
+                  value={tglMulai}
+                  onChange={(e) => setTglMulai(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1 min-w-0">
+                <Label>Tanggal Selesai (opsional)</Label>
+                <Input
+                  type="date"
+                  value={tglSelesai}
+                  onChange={(e) => setTglSelesai(e.target.value)}
+                />
+              </div>
             </div>
             <div className="space-y-1">
               <Label>Catatan (opsional)</Label>

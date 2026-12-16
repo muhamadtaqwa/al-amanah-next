@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { cicilanSchema } from "@/lib/validations";
 import { catatCashflowOtomatis } from "@/lib/cashflow";
+import { parsePositiveInt } from "@/lib/utils";
 
 export async function POST(
   request: Request,
@@ -15,7 +16,10 @@ export async function POST(
 
   try {
     const { id } = await params;
-    const pembayaranId = Number(id);
+    const pembayaranId = parsePositiveInt(id);
+    if (!pembayaranId) {
+      return NextResponse.json({ message: "ID tidak valid" }, { status: 400 });
+    }
     const body = await request.json();
     const parsed = cicilanSchema.safeParse(body);
 

@@ -12,8 +12,8 @@ export default async function DashboardPage() {
   if (!user) redirect("/login");
 
   const now = new Date();
-  const startOfDay = new Date(now);
-  startOfDay.setHours(0, 0, 0, 0);
+  const todayJakartaStr = formatJakartaDate(now);
+  const startOfDay = new Date(`${todayJakartaStr}T00:00:00+07:00`);
 
   const startOfWeek = new Date(now);
   startOfWeek.setDate(now.getDate() - now.getDay());
