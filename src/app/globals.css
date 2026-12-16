@@ -1,26 +1,160 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #eef8fd;
+  --foreground: #1e293b;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html.dark {
+  --background: #020617;
+  --foreground: #f1f5f9;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Global Dark Mode Surface & Typography Support across all pages */
+html.dark :where(.bg-\[\#EEF8FD\]) {
+  background-color: #020617;
+}
+
+html.dark :where(.bg-white) {
+  background-color: #0f172a;
+}
+
+html.dark :where(.bg-white\/95) {
+  background-color: rgba(15, 23, 42, 0.92);
+}
+
+html.dark :where(.bg-white\/90) {
+  background-color: rgba(15, 23, 42, 0.88);
+}
+
+html.dark :where(.bg-white\/80) {
+  background-color: rgba(15, 23, 42, 0.8);
+}
+
+html.dark :where(.bg-slate-50) {
+  background-color: #1e293b;
+}
+
+html.dark :where(.bg-slate-100) {
+  background-color: #1e293b;
+}
+
+html.dark :where(.bg-sky-50) {
+  background-color: rgba(56, 189, 248, 0.12);
+}
+
+html.dark :where(.bg-emerald-50) {
+  background-color: rgba(16, 185, 129, 0.14);
+}
+
+html.dark :where(.bg-amber-50) {
+  background-color: rgba(245, 158, 11, 0.14);
+}
+
+html.dark :where(.bg-rose-50),
+html.dark :where(.bg-red-50) {
+  background-color: rgba(244, 63, 94, 0.14);
+}
+
+html.dark :where(.bg-indigo-50) {
+  background-color: rgba(99, 102, 241, 0.14);
+}
+
+html.dark :where(.bg-violet-50),
+html.dark :where(.bg-purple-50) {
+  background-color: rgba(139, 92, 246, 0.14);
+}
+
+html.dark :where(.hover\:bg-sky-50:hover) {
+  background-color: rgba(56, 189, 248, 0.15);
+}
+
+html.dark :where(.hover\:bg-slate-50:hover),
+html.dark :where(.hover\:bg-slate-100:hover) {
+  background-color: #1e293b;
+}
+
+html.dark :where(.hover\:bg-red-50:hover) {
+  background-color: rgba(244, 63, 94, 0.16);
+}
+
+html.dark :where(.border-slate-100),
+html.dark :where(.border-slate-200),
+html.dark :where(.border-sky-100),
+html.dark :where(.border-sky-200) {
+  border-color: #1e293b;
+}
+
+html.dark :where(.border-\[\#EEF8FD\]) {
+  border-color: #020617;
+}
+
+html.dark :where(.divide-slate-100 > :not(:last-child)),
+html.dark :where(.divide-slate-200 > :not(:last-child)) {
+  border-color: #1e293b;
+}
+
+html.dark :where(.text-slate-900),
+html.dark :where(.text-slate-800) {
+  color: #f1f5f9;
+}
+
+html.dark :where(.text-slate-700) {
+  color: #e2e8f0;
+}
+
+html.dark :where(.text-slate-600) {
+  color: #cbd5e1;
+}
+
+html.dark :where(.text-slate-500) {
+  color: #94a3b8;
+}
+
+html.dark :where(.text-slate-400) {
+  color: #94a3b8;
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark select,
+html.dark textarea {
+  color: #f1f5f9;
+  border-color: #334155;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748b;
+}
+
+/* Recharts dark mode tweaks */
+html.dark .recharts-cartesian-grid line {
+  stroke: #1e293b;
+}
+
+html.dark .recharts-text {
+  fill: #94a3b8;
+}
+
+@keyframes qris-scan {
+  0%,
+  100% {
+    top: 8%;
+    opacity: 0.9;
+  }
+  50% {
+    top: 88%;
+    opacity: 1;
+  }
+}
+
+.animate-qris-scan {
+  animation: qris-scan 2.2s ease-in-out infinite;
 }

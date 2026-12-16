@@ -1,69 +1,145 @@
-import Image from "next/image";
+import { redirect } from "next/navigation";
+import { getSessionUser, getOnlineUserCount } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import AppShell from "@/components/layout/AppShell";
+import DashboardClient from "@/components/dashboard/DashboardClient";
+import { formatJakartaDate } from "@/lib/utils";
 
-export default function Home() {
+const HARI_NAMES = ["Ahad", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+
+export default async function DashboardPage() {
+  const user = await getSessionUser();
+  if (!user) redirect("/login");
+
+  const now = new Date();
+  const startOfDay = new Date(now);
+  startOfDay.setHours(0, 0, 0, 0);
+
+  const startOfWeek = new Date(now);
+  startOfWeek.setDate(now.getDate() - now.getDay());
+  startOfWeek.setHours(0, 0, 0, 0);
+
+  const endOfWeek = new Date(startOfWeek);
+  endOfWeek.setDate(startOfWeek.getDate() + 6);
+
+  const startWeekStr = formatJakartaDate(startOfWeek);
+  const endWeekStr = formatJakartaDate(endOfWeek);
+
+  const [
+    totalSantri,
+    santriPutra,
+    santriPutri,
+    totalUstadz,
+    totalBelumBayar,
+    totalSudahBayar,
+    totalUser,
+    kunjunganHariIni,
+    totalKunjungan,
+    recentLogins,
+    presensiMingguan,
+    izinMingguan,
+    tahfidzMingguan,
+  ] = await Promise.all([
+    prisma.santri.count({ where: { status: "aktif" } }),
+    prisma.santri.count({ where: { status: "aktif", jenisKelamin: "laki-laki" } }),
+    prisma.santri.count({ where: { status: "aktif", jenisKelamin: "perempuan" } }),
+    prisma.ustadz.count(),
+    prisma.pembayaran.count({ where: { statusVerifikasi: { not: "lunas" } } }),
+    prisma.pembayaran.count({ where: { statusVerifikasi: "lunas" } }),
+    prisma.user.count(),
+    prisma.login.count({ where: { createdAt: { gte: startOfDay } } }),
+    prisma.login.count(),
+    prisma.login.findMany({
+      take: 10,
+      orderBy: { createdAt: "desc" },
+      include: {
+        user: {
+          include: {
+            santri: { select: { namaLengkap: true } },
+            ustadz: { select: { namaLengkap: true } },
+          },
+        },
+      },
+    }),
+    prisma.presensiSantri.findMany({
+      where: { tanggal: { gte: startWeekStr, lte: endWeekStr } },
+      select: { tanggal: true },
+    }),
+    prisma.izinSantri.findMany({
+      where: {
+        tanggal: { lte: endWeekStr },
+        OR: [
+          { tanggalSelesai: { gte: startWeekStr } },
+          { tanggalSelesai: null, tanggal: { gte: startWeekStr } },
+        ],
+      },
+      select: { tanggal: true, tanggalSelesai: true },
+    }),
+    prisma.tahfidz.findMany({
+      where: { tanggal: { gte: startWeekStr, lte: endWeekStr } },
+      select: { tanggal: true },
+    }),
+  ]);
+
+  const grafikPresensi = [];
+  const grafikTahfidz = [];
+
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(startOfWeek);
+    d.setDate(startOfWeek.getDate() + i);
+    const tglStr = formatJakartaDate(d);
+    const hari = HARI_NAMES[d.getDay()];
+
+    const hadir = presensiMingguan.filter((p) => p.tanggal === tglStr).length;
+    const izin = izinMingguan.filter(
+      (iz) => iz.tanggal <= tglStr && (iz.tanggalSelesai || iz.tanggal) >= tglStr
+    ).length;
+    const tidak = Math.max(0, totalSantri - hadir - izin);
+
+    grafikPresensi.push({ hari, hadir, izin, tidak });
+
+    const setoran = tahfidzMingguan.filter((t) => t.tanggal === tglStr).length;
+    grafikTahfidz.push({ hari, setoran });
+  }
+
+  const aktivitas = recentLogins.map((l) => {
+    const nama =
+      l.user.role === "admin"
+        ? "Admin Pondok"
+        : l.user.ustadz?.namaLengkap ||
+          l.user.santri?.namaLengkap ||
+          l.user.username;
+    return {
+      teks: `${nama} login`,
+      waktu: l.createdAt.toLocaleString("id-ID", {
+        day: "numeric",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+    };
+  });
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <AppShell user={user}>
+      <DashboardClient
+        user={user}
+        stats={{
+          totalSantri,
+          santriPutra,
+          santriPutri,
+          totalUstadz,
+          totalBelumBayar,
+          totalSudahBayar,
+          totalUser,
+          userAktif: getOnlineUserCount(),
+          kunjunganHariIni,
+          totalKunjungan,
+        }}
+        aktivitas={aktivitas}
+        grafikPresensi={grafikPresensi}
+        grafikTahfidz={grafikTahfidz}
+      />
+    </AppShell>
   );
 }

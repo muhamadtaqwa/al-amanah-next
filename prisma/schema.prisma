@@ -1,0 +1,382 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int          @id @default(autoincrement())
+  username     String       @unique
+  password     String
+  role         String       @default("santri")
+  latitude     Float?
+  longitude    Float?
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+  santri       Santri?
+  ustadz       Ustadz?
+  logins       Login[]
+  letters      Letter[]
+  haidRecords  HaidRecord[]
+
+  @@map("users")
+}
+
+model Santri {
+  id               Int              @id @default(autoincrement())
+  userId           Int?             @unique @map("user_id")
+  nis              String           @unique
+  nisn             String?
+  nik              String?
+  namaLengkap      String           @map("nama_lengkap")
+  tempatLahir      String?          @map("tempat_lahir")
+  tanggalLahir     String?          @map("tanggal_lahir")
+  jenisKelamin     String           @map("jenis_kelamin")
+  alamat           String?          @db.Text
+  desa             String?
+  kecamatan        String?
+  kabupaten        String?
+  provinsi         String?
+  programStudi     String?          @map("program_studi")
+  angkatan         String?
+  tahunMasuk       String?          @map("tahun_masuk")
+  kamar            String?
+  nomorHp          String?          @map("nomor_hp")
+  status           String           @default("aktif")
+  namaAyah         String?          @map("nama_ayah")
+  nikAyah          String?          @map("nik_ayah")
+  pekerjaanAyah    String?          @map("pekerjaan_ayah")
+  namaIbu          String?          @map("nama_ibu")
+  nikIbu           String?          @map("nik_ibu")
+  pekerjaanIbu     String?          @map("pekerjaan_ibu")
+  noHpOrangTua     String?          @map("no_hp_orang_tua")
+  qrCode           String?          @map("qr_code")
+  poinKedisiplinan Int              @default(100) @map("poin_kedisiplinan")
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+
+  user             User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  pembayaran       Pembayaran[]
+  presensi         PresensiSantri[]
+  izin             IzinSantri[]
+  tahfidz          Tahfidz[]
+  haidRecords      HaidRecord[]
+  aspirasis        Aspirasi[]
+
+  @@map("santris")
+}
+
+model Ustadz {
+  id                 Int              @id @default(autoincrement())
+  userId             Int?             @unique @map("user_id")
+  niu                String           @unique
+  nipNuptk           String?          @map("nip_nuptk")
+  nik                String?
+  namaLengkap        String           @map("nama_lengkap")
+  tempatLahir        String?          @map("tempat_lahir")
+  tanggalLahir       String?          @map("tanggal_lahir")
+  jenisKelamin       String?          @map("jenis_kelamin")
+  pendidikanTerakhir String?          @map("pendidikan_terakhir")
+  alamat             String?          @db.Text
+  status             String           @default("aktif")
+  statusKepegawaian  String?          @map("status_kepegawaian")
+  tanggalMulaiTugas  String?          @map("tanggal_mulai_tugas")
+  nomorHp            String?          @map("nomor_hp")
+  createdAt          DateTime         @default(now()) @map("created_at")
+  updatedAt          DateTime         @updatedAt @map("updated_at")
+
+  user               User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  jadwal             JadwalUstadz[]
+  presensi           PresensiUstadz[]
+
+  @@map("ustadzs")
+}
+
+model JadwalUstadz {
+  id           Int      @id @default(autoincrement())
+  niu          String
+  hari         String
+  sesi         String
+  kitab        String
+  honorDefault Int      @default(0) @map("honor_default")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  ustadz Ustadz @relation(fields: [niu], references: [niu], onDelete: Cascade)
+
+  @@map("jadwal_ustadz")
+}
+
+model PresensiUstadz {
+  id         Int      @id @default(autoincrement())
+  niu        String
+  tanggal    String
+  status     String
+  honor      Int      @default(0)
+  nip        String?
+  keterangan String?
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  ustadz Ustadz @relation(fields: [niu], references: [niu], onDelete: Cascade)
+
+  @@map("presensi_ustadz")
+}
+
+model PresensiSantri {
+  id        Int      @id @default(autoincrement())
+  nis       String
+  tanggal   String
+  jam       String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  santri Santri @relation(fields: [nis], references: [nis], onDelete: Cascade)
+
+  @@map("presensi_santri")
+}
+
+model IzinSantri {
+  id             Int      @id @default(autoincrement())
+  nis            String
+  tanggal        String
+  tanggalSelesai String?  @map("tanggal_selesai")
+  keterangan     String   @db.Text
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  santri Santri @relation(fields: [nis], references: [nis], onDelete: Cascade)
+
+  @@map("izin_santri")
+}
+
+model Pembayaran {
+  id               Int                @id @default(autoincrement())
+  nis              String
+  jenis            String
+  namaPembayaran   String             @map("nama_pembayaran")
+  nominal          Int
+  statusVerifikasi String             @default("menunggu") @map("status_verifikasi")
+  bukti            String?
+  tglJatuhTempo    String?            @map("tgl_jatuh_tempo")
+  tglBayar         DateTime?          @map("tgl_bayar")
+  nip              String?
+  createdAt        DateTime           @default(now()) @map("created_at")
+  updatedAt        DateTime           @updatedAt @map("updated_at")
+
+  santri  Santri             @relation(fields: [nis], references: [nis], onDelete: Cascade)
+  details PembayaranDetail[]
+
+  @@map("pembayaran")
+}
+
+model PembayaranDetail {
+  id           Int        @id @default(autoincrement())
+  pembayaranId Int        @map("pembayaran_id")
+  nominal      Int
+  tglBayar     DateTime   @default(now()) @map("tgl_bayar")
+  nip          String?
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  pembayaran Pembayaran @relation(fields: [pembayaranId], references: [id], onDelete: Cascade)
+
+  @@map("pembayaran_detail")
+}
+
+model JenisPembayaran {
+  id        Int      @id @default(autoincrement())
+  nama      String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("jenis_pembayaran")
+}
+
+model RekeningYayasan {
+  id            Int      @id @default(autoincrement())
+  bank          String
+  nomorRekening String   @map("nomor_rekening")
+  atasNama      String   @map("atas_nama")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@map("rekening_yayasan")
+}
+
+model Cashflow {
+  id           Int      @id @default(autoincrement())
+  kategori     String
+  tipe         String
+  tanggal      String
+  nominal      Int
+  keterangan   String   @db.Text
+  pembayaranId Int?     @map("pembayaran_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("cashflow")
+}
+
+model Psb {
+  id              Int      @id @default(autoincrement())
+  nik             String   @unique
+  nisn            String?
+  namaLengkap     String   @map("nama_lengkap")
+  tempatLahir     String?  @map("tempat_lahir")
+  tanggalLahir    String?  @map("tanggal_lahir")
+  jenisKelamin    String   @map("jenis_kelamin")
+  alamat          String?  @db.Text
+  desa            String?
+  kecamatan       String?
+  kabupaten       String?
+  provinsi        String?
+  programStudi    String   @map("program_studi")
+  angkatan        String?
+  kamar           String?
+  nomorHp         String   @map("nomor_hp")
+  namaAyah        String?  @map("nama_ayah")
+  nikAyah         String?  @map("nik_ayah")
+  pekerjaanAyah   String?  @map("pekerjaan_ayah")
+  namaIbu         String?  @map("nama_ibu")
+  nikIbu          String?  @map("nik_ibu")
+  pekerjaanIbu    String?  @map("pekerjaan_ibu")
+  noHpOrangTua    String?  @map("no_hp_orang_tua")
+  buktiPembayaran String?  @map("bukti_pembayaran")
+  status          String   @default("menunggu")
+  catatan         String?  @db.Text
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("psb")
+}
+
+model Tahfidz {
+  id         Int      @id @default(autoincrement())
+  nis        String
+  juz        Int
+  surat      Int
+  sampaiAyat Int      @map("sampai_ayat")
+  tanggal    String
+  keterangan String
+  penyimak   String
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  santri Santri @relation(fields: [nis], references: [nis], onDelete: Cascade)
+
+  @@map("tahfidz")
+}
+
+model HaidRecord {
+  id         Int       @id @default(autoincrement())
+  santriId   Int       @map("santri_id")
+  tglMulai   DateTime  @map("tgl_mulai")
+  tglSelesai DateTime? @map("tgl_selesai")
+  durasiHari Float?    @map("durasi_hari")
+  status     String    @default("haid")
+  warnaDarah String?   @map("warna_darah")
+  catatan    String?   @db.Text
+  createdBy  Int?      @map("created_by")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  santri  Santri @relation(fields: [santriId], references: [id], onDelete: Cascade)
+  creator User?  @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+
+  @@map("haid_records")
+}
+
+model Aspirasi {
+  id           Int       @id @default(autoincrement())
+  santriId     Int?      @map("santri_id")
+  namaPengirim String    @map("nama_pengirim")
+  isAnonim     Boolean   @default(false) @map("is_anonim")
+  pesan        String    @db.Text
+  status       String    @default("diterima")
+  tanggapan    String?   @db.Text
+  tglTanggapan DateTime? @map("tgl_tanggapan")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  santri Santri? @relation(fields: [santriId], references: [id], onDelete: SetNull)
+
+  @@map("aspirasis")
+}
+
+model Timeline {
+  id        Int      @id @default(autoincrement())
+  tanggal   String
+  waktu     String?
+  acara     String
+  tempat    String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("timeline")
+}
+
+model Inventaris {
+  id         Int      @id @default(autoincrement())
+  kode       String   @unique
+  namaBarang String   @map("nama_barang")
+  kategori   String?
+  jumlah     Int      @default(1)
+  kondisi    String   @default("baik")
+  lokasi     String?
+  keterangan String?  @db.Text
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@map("inventaris")
+}
+
+model PinjamGedung {
+  id             Int      @id @default(autoincrement())
+  namaPeminjam   String   @map("nama_peminjam")
+  gedung         String
+  tanggalMulai   String   @map("tanggal_mulai")
+  tanggalSelesai String?  @map("tanggal_selesai")
+  jamMulai       String?  @map("jam_mulai")
+  jamSelesai     String?  @map("jam_selesai")
+  keperluan      String   @db.Text
+  status         String   @default("menunggu")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@map("pinjam_gedung")
+}
+
+model Letter {
+  id           Int       @id @default(autoincrement())
+  kategori     String
+  nomorUrut    Int       @map("nomor_urut")
+  nomorSurat   String    @map("nomor_surat")
+  tanggal      DateTime
+  perihal      String
+  tujuan       String?
+  isi          String?   @db.Text
+  penandatangan String?
+  status       String    @default("draft")
+  createdBy    Int?      @map("created_by")
+  deletedAt    DateTime? @map("deleted_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  user User? @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+
+  @@map("letters")
+}
+
+model Login {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("logins")
+}
