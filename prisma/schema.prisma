@@ -21,6 +21,7 @@ model User {
   logins       Login[]
   letters      Letter[]
   haidRecords  HaidRecord[]
+  eraports     Eraport[]
 
   @@map("users")
 }
@@ -65,6 +66,8 @@ model Santri {
   tahfidz          Tahfidz[]
   haidRecords      HaidRecord[]
   aspirasis        Aspirasi[]
+  eraports         Eraport[]
+  liburans         Liburan[]
 
   @@map("santris")
 }
@@ -397,4 +400,51 @@ model Login {
 
   @@index([createdAt])
   @@map("logins")
+}
+
+model Eraport {
+  id          Int      @id @default(autoincrement())
+  nis         String
+  judul       String
+  semester    String   @db.VarChar(20)
+  tahunAjaran String   @map("tahun_ajaran") @db.VarChar(30)
+  filePath    String   @map("file_path")
+  fileName    String   @map("file_name")
+  fileSize    Int?     @map("file_size")
+  uploadedBy  Int?     @map("uploaded_by")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  santri   Santri @relation(fields: [nis], references: [nis], onDelete: Cascade)
+  uploader User?  @relation(fields: [uploadedBy], references: [id], onDelete: SetNull)
+
+  @@index([nis, semester, tahunAjaran])
+  @@map("eraports")
+}
+
+model EraportSetting {
+  id          Int       @id @default(autoincrement())
+  bukaMulai   DateTime? @map("buka_mulai")
+  bukaSelesai DateTime? @map("buka_selesai")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@map("eraport_settings")
+}
+
+model Liburan {
+  id             Int      @id @default(autoincrement())
+  nis            String
+  namaLiburan    String   @map("nama_liburan")
+  tanggalPulang  String   @map("tanggal_pulang")
+  tanggalKembali String?  @map("tanggal_kembali")
+  penjemput      String?  @db.VarChar(100)
+  keterangan     String?  @db.VarChar(255)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  santri Santri @relation(fields: [nis], references: [nis], onDelete: Cascade)
+
+  @@index([nis, tanggalPulang])
+  @@map("liburans")
 }

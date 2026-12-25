@@ -84,8 +84,10 @@ const MENU_SECTIONS: { title: string; items: NavItem[] }[] = [
       { label: "Presensi Ustadz", path: "/presensi", icon: ClipboardList, roles: ["admin", "ustadz"] },
       { label: "Presensi Santri", path: "/presensi-santri", icon: ClipboardCheck, roles: ["admin", "ustadz"] },
       { label: "Program Tahfidz", path: "/tahfidz", icon: BookMarked, roles: ["admin", "ustadz", "santri"] },
+      { label: "E-Rapor", path: "/eraport", icon: FileText, roles: ["admin", "ustadz", "santri"] },
       { label: "Buku Haid", path: "/haid", icon: CalendarHeart, roles: ["admin", "santri"] },
       { label: "Izin Santri", path: "/izin-santri", icon: FileCheck, roles: ["santri"] },
+      { label: "Liburan", path: "/liburan", icon: CalendarDays, roles: ["admin", "ustadz", "santri"] },
     ],
   },
   {

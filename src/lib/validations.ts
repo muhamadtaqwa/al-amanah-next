@@ -261,3 +261,29 @@ export const simpanLokasiSchema = z.object({
   latitude: z.coerce.number().min(-90).max(90),
   longitude: z.coerce.number().min(-180).max(180),
 });
+
+export const eraportJadwalSchema = z.object({
+  bukaMulai: z.string().min(1, "Waktu mulai wajib diisi"),
+  bukaSelesai: z.string().min(1, "Waktu selesai wajib diisi"),
+});
+
+export const eraportUploadSchema = z.object({
+  nis: z.string().min(1, "Santri wajib dipilih"),
+  judul: z.string().min(1, "Judul wajib diisi").max(150),
+  semester: z.enum(["Gasal", "Genap"]),
+  tahunAjaran: z.string().min(1, "Tahun ajaran wajib diisi").max(30),
+});
+
+export const liburanSchema = z.object({
+  nis: z.string().optional(),
+  namaLiburan: z.string().min(1, "Periode liburan wajib diisi").max(150),
+  tanggalPulang: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal pulang tidak valid"),
+  tanggalKembali: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal kembali tidak valid")
+    .optional()
+    .nullable()
+    .or(z.literal("")),
+  penjemput: z.string().max(100).optional().nullable(),
+  keterangan: z.string().max(255).optional().nullable(),
+});
