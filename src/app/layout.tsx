@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import TopProgressBar from "@/components/layout/TopProgressBar";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -25,7 +26,10 @@ export default function RootLayout({
   return (
     <html lang="id" suppressHydrationWarning>
       <body className={`${poppins.className} bg-[#EEF8FD] dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased transition-colors duration-200`}>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <TopProgressBar />
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );
