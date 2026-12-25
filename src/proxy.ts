@@ -4,7 +4,7 @@ import { SESSION_COOKIE, verifySession } from "@/lib/auth";
 const PUBLIC_PATHS = ["/login", "/psb", "/api/auth/login", "/api/health"];
 const EXACT_PUBLIC_PATHS = ["/api/psb", "/api/psb/cek"];
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (
