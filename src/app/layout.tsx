@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import TopProgressBar from "@/components/layout/TopProgressBar";
@@ -10,11 +10,18 @@ const poppins = Poppins({
   variable: "--font-poppins",
 });
 
+export const viewport: Viewport = {
+  themeColor: "#3D7ABA",
+};
+
 export const metadata: Metadata = {
   title: "Al-Amanah Mobile",
   description: "Sistem Informasi Pondok Pesantren Al-Amanah",
+  manifest: "/manifest.json",
   icons: {
     icon: "/icon-amanah.png",
+    shortcut: "/icon-amanah.png",
+    apple: "/icon-amanah.png",
   },
 };
 

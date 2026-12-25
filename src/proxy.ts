@@ -11,6 +11,7 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/_next") ||
     pathname.startsWith("/images") ||
     pathname === "/icon-amanah.png" ||
+    pathname === "/manifest.json" ||
     pathname === "/favicon.ico"
   ) {
     return NextResponse.next();
