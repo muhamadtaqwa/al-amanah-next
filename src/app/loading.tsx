@@ -3,7 +3,7 @@ export default function Loading() {
     <div
       role="status"
       aria-label="Memuat halaman"
-      className="max-w-5xl mx-auto p-4 sm:p-6 space-y-4 animate-pulse"
+      className="max-w-6xl mx-auto p-4 md:p-6 space-y-4 animate-pulse"
     >
       {/* Header skeleton */}
       <div className="flex items-center justify-between gap-3">

@@ -228,7 +228,7 @@ export default function HaidClient({
   );
 
   return (
-    <div className="max-w-5xl mx-auto space-y-5 pb-20">
+    <div className="space-y-4">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-bold text-slate-800">Buku Haid</h2>
         {isAdmin && (

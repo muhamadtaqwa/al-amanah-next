@@ -22,7 +22,7 @@ export default function MaulidIndexClient() {
   }, []);
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="space-y-6">
       <div className="relative overflow-hidden rounded-[30px] bg-gradient-to-r from-[#3D7ABA] via-[#2A65A5] to-[#20B5E8] p-6 text-white shadow-lg">
         <div className="relative z-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-medium mb-3 border border-white/20">

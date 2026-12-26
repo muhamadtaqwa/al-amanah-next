@@ -205,7 +205,7 @@ export default function ProfilClient({
   };
 
   return (
-    <div className="space-y-4 max-w-4xl mx-auto">
+    <div className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Card className="px-5 py-4 text-center bg-gradient-to-br from-[#3D7ABA] to-[#20B5E8] text-white border-0">
           <div className="w-20 h-20 rounded-full bg-white/20 flex items-center justify-center text-3xl font-bold mx-auto mb-3">
