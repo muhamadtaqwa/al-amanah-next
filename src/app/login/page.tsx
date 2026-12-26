@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -66,12 +65,7 @@ export default function LoginPage() {
         aria-hidden="true"
       />
 
-      <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35 }}
-        className="relative w-full max-w-4xl"
-      >
+      <div className="relative w-full max-w-4xl animate-fade-up">
         <div className="grid md:grid-cols-2 items-center">
           <div className="hidden md:flex flex-col items-center justify-center p-10 text-center">
             <Image
@@ -185,7 +179,7 @@ export default function LoginPage() {
             </div>
           </div>
         </div>
-      </motion.div>
+      </div>
 
       <Dialog open={showLupa} onOpenChange={setShowLupa}>
         <DialogContent>
